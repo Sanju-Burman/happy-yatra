@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import {
   BriefcaseBusiness,
   Camera,
+  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -22,13 +23,10 @@ import {
   Wallet,
   Waves,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import ActionButton from '@/components/ActionButton.jsx';
 
 const Survey = () => {
   const navigate = useNavigate();
-  const MotionDiv = motion.div;
-  const MotionButton = motion.button;
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
@@ -40,8 +38,8 @@ const Survey = () => {
   });
 
   const loadingMessages = [
-    'Analyzing your travel personality...',
-    'Finding perfect destinations...',
+    'Analyzing your travel personality…',
+    'Finding perfect destinations…',
   ];
 
   const budgetOptions = [
@@ -73,25 +71,22 @@ const Survey = () => {
 
   const steps = [
     {
-      eyebrow: 'Travel budget',
       title: 'How should your journey feel financially?',
-      description: 'Pick the comfort level you want your concierge recommendations to respect.',
+      description: 'Pick the comfort level you want your recommendations to respect.',
       key: 'budget',
       testIdPrefix: 'budget',
       multi: false,
       options: budgetOptions,
     },
     {
-      eyebrow: 'Travel style',
       title: 'Who are we planning this for?',
-      description: 'Your route changes when the trip is a reset, a celebration, or a shared adventure.',
+      description: 'Your route changes when the trip is a reset, a retreat, or a shared adventure.',
       key: 'travelStyle',
       testIdPrefix: 'travel-style',
       multi: false,
       options: travelStyleOptions,
     },
     {
-      eyebrow: 'Travel interests',
       title: 'What should your itinerary orbit around?',
       description: 'Choose every theme that should shape your recommendations.',
       key: 'interests',
@@ -103,7 +98,7 @@ const Survey = () => {
 
   const totalSteps = steps.length;
   const activeStep = steps[step];
-  const progress = ((step + 1) / totalSteps) * 100;
+  const progress = (step + 1) / totalSteps;
 
   const handleInterestToggle = (interest) => {
     setFormData((prev) => ({
@@ -170,7 +165,7 @@ const Survey = () => {
         ...formData,
         activities: formData.interests,
       });
-      toast.success('Survey submitted successfully!');
+      toast.success('Preferences saved');
       await new Promise((resolve) => setTimeout(resolve, 1800));
       setLoadingMessageIndex(1);
       await new Promise((resolve) => setTimeout(resolve, 1800));
@@ -190,125 +185,92 @@ const Survey = () => {
 
   if (loading) {
     return (
-      <div data-testid="survey-loading" className="min-h-screen overflow-hidden px-6 py-20">
-        <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center text-center">
-          <MotionDiv
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="relative w-full overflow-hidden rounded-2xl border border-white/40 bg-card/80 p-8 shadow-2xl shadow-black/10 backdrop-blur-xl md:p-14"
-          >
-            <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
-            <MotionDiv
-              animate={{ rotate: 360 }}
-              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-              className="mx-auto mb-8 flex h-24 w-24 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary"
-            >
-              <Sparkles className="h-10 w-10" strokeWidth={1.5} />
-            </MotionDiv>
-            <AnimatePresence mode="wait">
-              <MotionDiv
-                key={loadingMessageIndex}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.35 }}
-              >
-                <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-                  {loadingMessages[loadingMessageIndex]}
-                </h1>
-                <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-                  Your preferences are being translated into a destination shortlist.
-                </p>
-              </MotionDiv>
-            </AnimatePresence>
-            <div className="mx-auto mt-8 h-2 max-w-md overflow-hidden rounded-full bg-muted">
-              <MotionDiv
-                className="h-full rounded-full bg-primary"
-                initial={{ width: '15%' }}
-                animate={{ width: loadingMessageIndex === 0 ? '55%' : '100%' }}
-                transition={{ duration: 1.6, ease: 'easeInOut' }}
-              />
-            </div>
-          </MotionDiv>
+      <div data-testid="survey-loading" className="min-h-[calc(100dvh-73px)] flex items-center justify-center px-4 py-16 bg-paper">
+        <div className="w-full max-w-2xl bg-paper-2 border-t-4 border-ink border-x border-b border-x-rule border-b-rule p-10 md:p-14 text-center">
+          <Sparkles className="h-8 w-8 text-signal mx-auto mb-6" strokeWidth={1.75} />
+          <h1 className="editorial-display text-3xl md:text-5xl text-ink mx-auto">
+            {loadingMessages[loadingMessageIndex]}
+          </h1>
+          <p className="mt-4 text-ink-2 max-w-md mx-auto">
+            Your preferences are being translated into a destination shortlist.
+          </p>
+          <div className="mx-auto mt-8 h-1 max-w-md overflow-hidden bg-paper-3">
+            <div
+              className="h-full bg-signal origin-left transition-transform duration-500"
+              style={{ transform: `scaleX(${loadingMessageIndex === 0 ? 0.55 : 1})` }}
+            />
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div data-testid="survey-page" className="min-h-screen overflow-hidden px-4 py-20 sm:px-6">
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(180,89,63,0.16),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.08),transparent)]" />
-      <div className="mx-auto max-w-5xl">
-        {/* Progress Bar */}
-        <div className="mb-12">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground">Step {step + 1} of {totalSteps}</span>
-            <span className="text-sm font-medium text-muted-foreground">{Math.round(progress)}%</span>
+    <div data-testid="survey-page" className="min-h-[calc(100dvh-73px)] py-12 md:py-16 bg-paper">
+      <div className="container max-w-5xl">
+        {/* Progress */}
+        <div className="mb-10">
+          <div className="flex items-center justify-between mb-2 editorial-label text-sm text-ink-muted">
+            <span>Step {step + 1} of {totalSteps}</span>
+            <span className="num">{Math.round(progress * 100)}%</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-            <MotionDiv
-              className="bg-primary h-2 rounded-full transition-all duration-300"
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.45, ease: 'easeOut' }}
+          <div className="h-1 w-full overflow-hidden bg-paper-3">
+            <div
+              className="bg-ink h-1 w-full origin-left transition-transform duration-300"
+              style={{ transform: `scaleX(${progress})` }}
             />
           </div>
         </div>
 
         {/* Step Content */}
-        <div className="mb-8 overflow-hidden rounded-2xl border border-white/40 bg-card/80 p-6 shadow-2xl shadow-black/10 backdrop-blur-xl md:p-10">
-          <AnimatePresence mode="wait">
-            <MotionDiv
-              key={activeStep.key}
-              initial={{ opacity: 0, x: 48 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -48 }}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-              data-testid={`survey-step-${step + 1}`}
-            >
-              <div className="mb-8 max-w-2xl">
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-primary">
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  {activeStep.eyebrow}
-                </div>
-                <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-                  {activeStep.title}
-                </h1>
-                <p className="mt-4 text-base leading-7 text-muted-foreground md:text-lg">
-                  {activeStep.description}
-                </p>
-              </div>
+        <div className="editorial-well border-t-4 border-t-ink border-x border-b border-x-rule border-b-rule p-6 md:p-10 mb-8">
+          <div data-testid={`survey-step-${step + 1}`}>
+            <div className="mb-8 max-w-2xl">
+              <h1 className="editorial-display text-3xl md:text-5xl text-ink">
+                {activeStep.title}
+              </h1>
+              <p className="mt-3 text-base md:text-lg text-ink-2">
+                {activeStep.description}
+              </p>
+            </div>
 
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {activeStep.options.map(({ value, title, description, icon }) => {
-                  const selected = isOptionSelected(value);
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {activeStep.options.map(({ value, title, description, icon }) => {
+                const selected = isOptionSelected(value);
 
-                  return (
-                    <MotionButton
-                      key={value}
-                      type="button"
-                      data-testid={`${activeStep.testIdPrefix}-${value.toLowerCase().replace(' ', '-')}`}
-                      onClick={() => handleOptionSelect(value)}
-                      whileHover={{ y: -4 }}
-                      whileTap={{ scale: 0.98 }}
-                      className={`min-h-36 rounded-2xl border p-5 text-left transition-all duration-300 ${selected
-                        ? 'border-primary bg-primary/10 shadow-lg shadow-primary/10'
-                        : 'border-border bg-background/80 hover:border-primary/40 hover:bg-background'
-                        }`}
-                    >
-                      <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ${selected ? 'bg-primary text-white' : 'bg-muted text-primary'}`}>
-                        {React.createElement(icon, { className: 'h-6 w-6', strokeWidth: 1.5 })}
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    data-testid={`${activeStep.testIdPrefix}-${value.toLowerCase().replace(' ', '-')}`}
+                    onClick={() => handleOptionSelect(value)}
+                    aria-pressed={selected}
+                    className={`min-h-32 border p-5 text-left transition-colors duration-150 cursor-pointer rounded-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-2px] ${
+                      selected
+                        ? 'border-ink bg-paper border-l-4 border-l-signal'
+                        : 'border-rule bg-paper hover:border-ink'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="flex items-center gap-2.5">
+                        {React.createElement(icon, {
+                          className: `h-4 w-4 shrink-0 ${selected ? 'text-signal' : 'text-ink-muted'}`,
+                          strokeWidth: 1.75,
+                        })}
+                        <span className="editorial-display text-xl text-ink">{title}</span>
                       </div>
-                      <div className="text-lg font-bold text-foreground">{title}</div>
-                      {description && (
-                        <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+                      {selected && (
+                        <Check className="h-4 w-4 text-signal shrink-0 mt-1" strokeWidth={2} />
                       )}
-                    </MotionButton>
-                  );
-                })}
-              </div>
-            </MotionDiv>
-          </AnimatePresence>
+                    </div>
+                    {description && (
+                      <p className="mt-2 text-sm leading-6 text-ink-2">{description}</p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Navigation Buttons */}
@@ -319,11 +281,11 @@ const Survey = () => {
               data-testid="survey-back-button"
               variant="secondary"
             >
-              <ChevronLeft className="w-5 h-5" /> Back
+              <ChevronLeft className="w-4 h-4" strokeWidth={1.75} /> Back
             </ActionButton>
           )}
 
-          <div className="flex-1"></div>
+          <div className="flex-1" />
 
           {step < totalSteps - 1 ? (
             <ActionButton
@@ -331,7 +293,7 @@ const Survey = () => {
               disabled={!isStepComplete()}
               data-testid="survey-next-button"
             >
-              Next <ChevronRight className="w-5 h-5" />
+              Next <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
             </ActionButton>
           ) : (
             <ActionButton
@@ -339,7 +301,7 @@ const Survey = () => {
               data-testid="survey-submit-button"
               disabled={loading}
             >
-              {loading ? 'Submitting...' : 'Submit'}
+              {loading ? 'Submitting…' : 'Submit'}
             </ActionButton>
           )}
         </div>

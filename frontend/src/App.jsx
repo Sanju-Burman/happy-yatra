@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import NavigationService from '@/lib/navigationService';
 import Navbar from '@/components/Navbar.jsx';
+import Footer from '@/components/Footer.jsx';
 import Landing from '@/pages/Landing.jsx';
 
 const Login = React.lazy(() => import('@/pages/Login.jsx'));
@@ -21,22 +22,14 @@ const AdminDestinations = React.lazy(() => import('@/pages/admin/AdminDestinatio
 const AdminUsers = React.lazy(() => import('@/pages/admin/AdminUsers'));
 const AdminAnalytics = React.lazy(() => import('@/pages/admin/AdminAnalytics'));
 
-// ─── Splash Screen ───────────────────────────────────────────────────────────
-// Shown while AuthContext is validating the stored session on startup.
-// Prevents any protected route from rendering before auth state is resolved.
-
 const SplashScreen = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
+  <div className="min-h-[60dvh] flex items-center justify-center bg-paper">
     <div className="text-center">
-      <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-      <p className="text-muted-foreground text-sm font-medium">Loading…</p>
+      <div className="w-8 h-8 border-2 border-ink border-t-transparent animate-spin mx-auto mb-4 keep-motion" />
+      <p className="editorial-label text-ink-muted text-sm">Loading…</p>
     </div>
   </div>
 );
-
-// ─── Route Guards ────────────────────────────────────────────────────────────
-// Defined OUTSIDE the App render function so React never unmounts/remounts
-// them on re-renders (avoids the flashing-UI bug from closure recreation).
 
 const ProtectedRoute = ({ children }) => {
   const { authStatus } = useAuth();
@@ -58,11 +51,6 @@ const AdminRoute = ({ children }) => {
   return children;
 };
 
-// ─── NavigationService Registrar ─────────────────────────────────────────────
-// A tiny component that lives inside <BrowserRouter> so it has access to
-// useNavigate(). It registers the navigate fn with NavigationService once,
-// enabling the Axios interceptor to use client-side routing.
-
 const NavigationRegistrar = () => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -71,48 +59,51 @@ const NavigationRegistrar = () => {
   return null;
 };
 
-// ─── Router Content ───────────────────────────────────────────────────────────
-// Extracted so that NavigationRegistrar is always rendered inside <BrowserRouter>.
-
 const AppRoutes = () => {
   const { user, logout } = useAuth();
 
   return (
     <>
       <NavigationRegistrar />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[var(--z-toast)] bg-ink text-paper px-4 py-2 editorial-label text-sm"
+      >
+        Skip to content
+      </a>
       <Navbar user={user} onLogout={logout} />
-      <React.Suspense fallback={<SplashScreen />}>
-        <Routes>
-          <Route path="/" element={<Landing user={user} />} />
-          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-          <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
-          <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
-          <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
-          <Route path="/survey" element={<ProtectedRoute><Survey /></ProtectedRoute>} />
-          <Route path="/thank-you" element={<ProtectedRoute><ThankYou /></ProtectedRoute>} />
-          <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
-          <Route path="/destination/:id" element={<ProtectedRoute><DestinationDetail /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+      <main id="main" className="flex-1">
+        <React.Suspense fallback={<SplashScreen />}>
+          <Routes>
+            <Route path="/" element={<Landing user={user} />} />
+            <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+            <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
+            <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
+            <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
+            <Route path="/survey" element={<ProtectedRoute><Survey /></ProtectedRoute>} />
+            <Route path="/thank-you" element={<ProtectedRoute><ThankYou /></ProtectedRoute>} />
+            <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
+            <Route path="/destination/:id" element={<ProtectedRoute><DestinationDetail /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
-          {/* Admin Routes */}
-          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>}>
-            <Route index element={<AdminAnalytics />} />
-            <Route path="destinations" element={<AdminDestinations />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="analytics" element={<AdminAnalytics />} />
-          </Route>
-        </Routes>
-      </React.Suspense>
+            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>}>
+              <Route index element={<AdminAnalytics />} />
+              <Route path="destinations" element={<AdminDestinations />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+            </Route>
+          </Routes>
+        </React.Suspense>
+      </main>
+      <Footer user={user} />
       <Toaster position="top-right" />
     </>
   );
 };
 
-// ─── App Root ─────────────────────────────────────────────────────────────────
-
 function App() {
   return (
-    <div className="App relative min-h-screen bg-background text-foreground transition-colors duration-300 z-[1]">
+    <div className="App bg-paper text-ink-2 transition-colors duration-200">
       <BrowserRouter>
         <AuthProvider>
           <AppRoutes />

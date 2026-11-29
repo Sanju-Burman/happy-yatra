@@ -4,13 +4,18 @@ import { Heart, MapPin, Sparkles } from 'lucide-react';
 import { saveDestination, unsaveDestination } from '@/api.jsx';
 import { toast } from 'sonner';
 
-const DestinationCard = ({ destination, showSaveButton, isSaved: isSavedProp = false, onSaveChange, isAiRecommended = false }) => {
+const DestinationCard = ({
+  destination,
+  showSaveButton,
+  isSaved: isSavedProp = false,
+  onSaveChange,
+  isAiRecommended = false,
+  isPriority = false,
+}) => {
   const navigate = useNavigate();
   const [isSaved, setIsSaved] = useState(isSavedProp);
   const [savingState, setSavingState] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
 
-  // Sync local state when parent prop changes
   useEffect(() => {
     setIsSaved(isSavedProp);
   }, [isSavedProp]);
@@ -32,7 +37,7 @@ const DestinationCard = ({ destination, showSaveButton, isSaved: isSavedProp = f
       if (onSaveChange) {
         onSaveChange();
       }
-    } catch (error) {
+    } catch {
       toast.error('Failed to update saved status');
     } finally {
       setSavingState(false);
@@ -43,79 +48,91 @@ const DestinationCard = ({ destination, showSaveButton, isSaved: isSavedProp = f
     navigate(`/destination/${destination._id}`);
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleCardClick();
+    }
+  };
+
+  const styleLabel = destination.styles?.[0] || destination.category || 'Travel';
+  const costLabel = destination.averageCost || destination.budget_level || 'N/A';
+
   return (
-    <div
+    <article
       data-testid={`destination-card-${destination._id}`}
       onClick={handleCardClick}
-      className="group relative overflow-hidden rounded-2xl bg-card shadow-sm hover:shadow-md transition-all duration-500 cursor-pointer border border-border"
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      role="link"
+      className="group flex flex-col bg-paper border border-rule hover:border-ink transition-colors duration-200 cursor-pointer rounded-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
     >
-      {/* Image */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+      <div className="relative aspect-[4/3] overflow-hidden bg-paper-2">
         <img
           src={destination.imageUrl}
           alt={destination.name}
-          onLoad={() => setImageLoaded(true)}
-          className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 lazy-image ${imageLoaded ? 'loaded' : ''}`}
-          loading="lazy"
+          className="w-full h-full object-cover editorial-photo-outline"
+          loading={isPriority ? 'eager' : 'lazy'}
           decoding="async"
         />
 
-        {/* Overlay Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        {(destination.trending || isAiRecommended) && (
+          <div className="absolute top-0 left-0 z-10 flex flex-col items-start">
+            {isAiRecommended ? (
+              <span className="editorial-tag text-xs inline-flex items-center gap-1.5 px-2.5 py-1">
+                <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} />
+                Matched pick
+              </span>
+            ) : (
+              <span className="editorial-label bg-ink text-paper text-xs px-2.5 py-1">
+                Trending
+              </span>
+            )}
+          </div>
+        )}
 
-        {/* Save Button */}
         {showSaveButton && (
           <button
+            type="button"
             onClick={handleSaveToggle}
             disabled={savingState}
             data-testid={`save-button-${destination._id}`}
-            className="absolute top-4 right-4 bg-card/90 backdrop-blur-sm rounded-full p-2 hover:bg-card transition-all shadow-lg z-10 disabled:opacity-50"
+            aria-label={isSaved ? `Remove ${destination.name} from saved` : `Save ${destination.name}`}
+            className="absolute top-0 right-0 z-10 flex h-11 w-11 items-center justify-center bg-paper text-ink border-b border-l border-rule hover:bg-paper-2 active:translate-y-px transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-2px]"
           >
             <Heart
-              className={`w-5 h-5 transition-colors ${isSaved ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`}
-              strokeWidth={1.5}
+              className={`w-4 h-4 ${isSaved ? 'fill-signal text-signal' : 'text-ink-2'}`}
+              strokeWidth={1.75}
             />
           </button>
         )}
+      </div>
 
-        {/* Badges Container */}
-        <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
-          {destination.trending && (
-            <div className="bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide w-fit shadow-md">
-              Trending
-            </div>
-          )}
-          {isAiRecommended && (
-            <div className="bg-gradient-to-r from-violet-600 via-indigo-600 to-primary text-white px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide flex items-center gap-1 shadow-md border border-white/20 w-fit">
-              <Sparkles className="w-3.5 h-3.5 fill-white" strokeWidth={2} />
-              AI Recommended
-            </div>
-          )}
-        </div>
-
-
-        {/* Content Overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-6">
-          <div className="flex items-center gap-1 mb-2 text-white/90">
-            <MapPin className="w-4 h-4" strokeWidth={1.5} />
-            <span className="text-sm font-mono uppercase tracking-wide">{destination.location}</span>
+      <div className="flex flex-1 flex-col justify-between p-5 gap-4">
+        <div>
+          <div className="flex items-center gap-1.5 text-ink-muted editorial-label text-xs mb-2">
+            <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{destination.location}</span>
           </div>
-          <h3 className="font-heading text-2xl font-bold text-white mb-2 tracking-tight">
+
+          <h3 className="editorial-display text-2xl text-ink mb-2">
             {destination.name}
           </h3>
-          <p className="text-white/80 text-sm line-clamp-2">{destination.description || `Explore the wonders of ${destination.name} in ${destination.location}.`}</p>
 
-          <div className="flex flex-wrap gap-2 mt-4">
-            <span className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-medium capitalize">
-              {destination.styles?.[0] || destination.category || 'Travel'}
-            </span>
-            <span className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-medium capitalize">
-              ${destination.averageCost || destination.budget_level || 'N/A'}
-            </span>
-          </div>
+          <p className="text-sm text-ink-2 line-clamp-2 leading-relaxed">
+            {destination.description ||
+              `Explore ${destination.name} in ${destination.location}.`}
+          </p>
+        </div>
+
+        <div className="pt-3 border-t border-rule flex items-center justify-between gap-3 editorial-label text-xs text-ink-2">
+          <span className="capitalize">{styleLabel}</span>
+          <span className="num font-medium text-ink">
+            {typeof costLabel === 'number' || /^\d+$/.test(String(costLabel)) ? `$${costLabel}` : costLabel}
+          </span>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

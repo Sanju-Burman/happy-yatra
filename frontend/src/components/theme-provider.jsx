@@ -17,27 +17,21 @@ export function ThemeProvider({
 
     useEffect(() => {
         const root = window.document.documentElement
+        const resolved =
+            theme === "system"
+                ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+                : theme
 
         root.classList.remove("light", "dark")
-
-        if (theme === "system") {
-            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-                .matches
-                ? "dark"
-                : "light"
-
-            root.classList.add(systemTheme)
-            return
-        }
-
-        root.classList.add(theme)
+        root.classList.add(resolved)
+        root.dataset.mode = resolved
     }, [theme])
 
     const value = {
         theme,
-        setTheme: (theme) => {
-            localStorage.setItem(storageKey, theme)
-            setTheme(theme)
+        setTheme: (nextTheme) => {
+            localStorage.setItem(storageKey, nextTheme)
+            setTheme(nextTheme)
         },
     }
 

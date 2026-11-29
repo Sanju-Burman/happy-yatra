@@ -1,23 +1,24 @@
-import React, { useMemo, useState } from "react";
-import { Camera, ImagePlus, Save, Settings2, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
-import { toast } from "sonner";
-import ActionButton from "@/components/ActionButton.jsx";
+import React, { useMemo, useState } from 'react';
+import { Camera, ImagePlus, Save, Settings2 } from 'lucide-react';
+import { toast } from 'sonner';
+import ActionButton from '@/components/ActionButton.jsx';
+
+const inputClass =
+  'mt-2 w-full min-h-[44px] border border-rule-2 bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 rounded-none outline-2 outline-transparent outline-offset-[-2px] focus-visible:outline-focus focus:border-ink transition-colors duration-150';
 
 const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
-  const MotionSection = motion.section;
-  const [bio, setBio] = useState(profile?.bio || "");
+  const [bio, setBio] = useState(profile?.bio || '');
   const [travelStyle, setTravelStyle] = useState(
-    profile?.preferences?.travelStyle || "",
+    profile?.preferences?.travelStyle || ''
   );
-  const [budget, setBudget] = useState(profile?.preferences?.budget || "");
+  const [budget, setBudget] = useState(profile?.preferences?.budget || '');
   const [interests, setInterests] = useState(
-    (profile?.preferences?.interests || []).join(", "),
+    (profile?.preferences?.interests || []).join(', ')
   );
 
   const budgetOptions = useMemo(
     () => Object.entries(budgetLabels),
-    [budgetLabels],
+    [budgetLabels]
   );
 
   const readImage = (file, key) => {
@@ -30,9 +31,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
         [key]: reader.result,
       }));
       toast.success(
-        key === "avatarUrl"
-          ? "Avatar preview updated"
-          : "Cover preview updated",
+        key === 'avatarUrl' ? 'Avatar preview updated' : 'Cover preview updated'
       );
     };
     reader.readAsDataURL(file);
@@ -42,7 +41,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
     event.preventDefault();
 
     const nextInterests = interests
-      .split(",")
+      .split(',')
       .map((interest) => interest.trim())
       .filter(Boolean);
 
@@ -57,26 +56,19 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
       },
     }));
 
-    toast.success("Profile settings updated");
+    toast.success('Profile settings updated');
   };
 
   return (
-    <MotionSection
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.18 }}
-      className="rounded-2xl border border-white/40 bg-card/75 p-5 shadow-lg shadow-black/5 backdrop-blur-xl md:p-6"
-    >
-      <div className="mb-6 flex items-center gap-3">
-        <div className="rounded-2xl bg-primary/10 p-3 text-primary">
-          <Settings2 className="h-5 w-5" strokeWidth={1.5} />
-        </div>
+    <section className="bg-paper-2 border-t-4 border-ink border-x border-b border-x-rule border-b-rule p-6 md:p-8">
+      <div className="mb-6 flex items-start gap-3">
+        <Settings2 className="h-5 w-5 text-signal mt-1 shrink-0" strokeWidth={1.75} />
         <div>
-          <h2 className="font-heading text-2xl font-bold text-foreground">
+          <h2 className="editorial-display text-2xl text-ink">
             Profile Settings
           </h2>
-          <p className="text-sm text-muted-foreground">
-            Refresh your dashboard details and travel preferences.
+          <p className="text-sm text-ink-2 mt-1">
+            Refresh your profile details and travel preferences.
           </p>
         </div>
       </div>
@@ -85,7 +77,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
         <div>
           <label
             htmlFor="profile-bio"
-            className="text-sm font-semibold text-foreground"
+            className="editorial-label text-sm text-ink"
           >
             Bio
           </label>
@@ -94,7 +86,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
             value={bio}
             onChange={(event) => setBio(event.target.value)}
             rows={4}
-            className="mt-2 w-full rounded-2xl border border-border bg-background/80 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className={`${inputClass} resize-y min-h-[96px] py-3`}
             placeholder="Tell fellow travellers what inspires your journeys."
           />
         </div>
@@ -103,7 +95,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
           <div>
             <label
               htmlFor="profile-style"
-              className="text-sm font-semibold text-foreground"
+              className="editorial-label text-sm text-ink"
             >
               Travel Style
             </label>
@@ -111,15 +103,15 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
               id="profile-style"
               value={travelStyle}
               onChange={(event) => setTravelStyle(event.target.value)}
-              className="mt-2 w-full rounded-full border border-border bg-background/80 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-              placeholder="Adventure, culture, wellness..."
+              className={inputClass}
+              placeholder="Adventure, culture, wellness"
             />
           </div>
 
           <div>
             <label
               htmlFor="profile-budget"
-              className="text-sm font-semibold text-foreground"
+              className="editorial-label text-sm text-ink"
             >
               Budget
             </label>
@@ -127,7 +119,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
               id="profile-budget"
               value={budget}
               onChange={(event) => setBudget(event.target.value)}
-              className="mt-2 w-full rounded-full border border-border bg-background/80 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className={inputClass}
             >
               <option value="">Select budget</option>
               {budgetOptions.map(([value, label]) => (
@@ -142,7 +134,7 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
         <div>
           <label
             htmlFor="profile-interests"
-            className="text-sm font-semibold text-foreground"
+            className="editorial-label text-sm text-ink"
           >
             Interests
           </label>
@@ -150,57 +142,46 @@ const ProfileSettings = ({ profile, onProfileUpdate, budgetLabels = {} }) => {
             id="profile-interests"
             value={interests}
             onChange={(event) => setInterests(event.target.value)}
-            className="mt-2 w-full rounded-full border border-border bg-background/80 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className={inputClass}
             placeholder="Beaches, food, trekking"
           />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-border bg-background/70 p-4 text-sm font-medium text-muted-foreground transition hover:border-primary hover:text-primary">
-            <Camera className="h-5 w-5" strokeWidth={1.5} />
+          <label className="editorial-label flex cursor-pointer items-center gap-3 border border-dashed border-rule-2 bg-paper px-4 py-3 text-sm text-ink-2 hover:border-ink hover:text-ink transition-colors duration-150 focus-within:outline-2 focus-within:outline-focus">
+            <Camera className="h-4 w-4 text-signal shrink-0" strokeWidth={1.75} />
             <span>Upload avatar</span>
             <input
               type="file"
               accept="image/*"
               className="sr-only"
-              onChange={(event) =>
-                readImage(event.target.files?.[0], "avatarUrl")
-              }
+              onChange={(event) => readImage(event.target.files?.[0], "avatarUrl") }
             />
           </label>
 
-          <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-border bg-background/70 p-4 text-sm font-medium text-muted-foreground transition hover:border-primary hover:text-primary">
-            <ImagePlus className="h-5 w-5" strokeWidth={1.5} />
+          <label className="editorial-label flex cursor-pointer items-center gap-3 border border-dashed border-rule-2 bg-paper px-4 py-3 text-sm text-ink-2 hover:border-ink hover:text-ink transition-colors duration-150 focus-within:outline-2 focus-within:outline-focus">
+            <ImagePlus className="h-4 w-4 text-signal shrink-0" strokeWidth={1.75} />
             <span>Upload cover</span>
             <input
               type="file"
               accept="image/*"
               className="sr-only"
-              onChange={(event) =>
-                readImage(event.target.files?.[0], "coverImageUrl")
-              }
+              onChange={(event) => readImage(event.target.files?.[0], "coverImageUrl") }
             />
           </label>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Sparkles className="h-4 w-4 text-primary" strokeWidth={1.5} />
-            Updates apply instantly to this profile dashboard.
-          </div>
-          <ActionButton
-            type="submit"
-            size="sm"
-          >
-            <Save
-              className="h-4 w-4 transition-transform duration-500 group-hover:rotate-6"
-              strokeWidth={1.5}
-            />
+        <div className="flex flex-col gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-ink-muted editorial-label">
+            Updates apply immediately to your profile view.
+          </p>
+          <ActionButton type="submit" size="sm">
+            <Save className="h-4 w-4" strokeWidth={1.75} />
             Save Settings
           </ActionButton>
         </div>
       </form>
-    </MotionSection>
+    </section>
   );
 };
 

@@ -1,14 +1,15 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { forgotPassword } from "@/api.jsx";
-import { toast } from "sonner";
-import { motion } from "framer-motion";
-import ActionButton from "@/components/ActionButton.jsx";
-import { Mail, ArrowLeft } from "lucide-react";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { forgotPassword } from '@/api.jsx';
+import { toast } from 'sonner';
+import ActionButton from '@/components/ActionButton.jsx';
+import { Mail, ArrowLeft } from 'lucide-react';
+
+const inputClass =
+  'w-full min-h-[48px] bg-paper border border-rule-2 rounded-none pl-11 pr-4 py-3 text-base text-ink placeholder:text-ink-muted/70 outline-2 outline-transparent outline-offset-[-2px] focus-visible:outline-focus focus:border-ink transition-colors duration-150';
 
 const ForgotPassword = () => {
-  const MotionDiv = motion.div;
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -19,9 +20,13 @@ const ForgotPassword = () => {
     try {
       await forgotPassword(email);
       setSubmitted(true);
-      toast.success("Password reset email sent!");
+      toast.success('Reset link dispatched');
     } catch (error) {
-      toast.error(error.response?.data?.detail || error.response?.data?.message || "Failed to send reset email");
+      toast.error(
+        error.response?.data?.detail ||
+          error.response?.data?.message ||
+          'Failed to send reset email'
+      );
     } finally {
       setLoading(false);
     }
@@ -30,23 +35,17 @@ const ForgotPassword = () => {
   return (
     <div
       data-testid="forgot-password-page"
-      className="min-h-screen flex items-center justify-center px-6 py-20"
+      className="min-h-[calc(100dvh-73px)] flex items-center justify-center px-4 py-16 bg-paper"
     >
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(180,89,63,0.16),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.08),transparent)]" />
-      <MotionDiv
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-md w-full"
-      >
-        <div className="bg-card rounded-2xl shadow-lg p-8 md:p-12 border border-border">
-          <h1 className="font-heading text-4xl font-bold text-foreground mb-2 tracking-tight">
+      <div className="max-w-md w-full">
+        <div className="bg-paper-2 border-t-4 border-ink border-x border-b border-x-rule border-b-rule p-8 md:p-10">
+          <h1 className="editorial-display text-4xl text-ink mb-2">
             Reset Password
           </h1>
-          <p className="text-muted-foreground mb-8">
+          <p className="text-ink-2 mb-8">
             {submitted
-              ? "Check your inbox for a link to reset your password."
-              : "Enter your email address to receive a password reset link."}
+              ? 'Check your inbox for a link to reset your password.'
+              : 'Enter your email address to receive a password reset link.'}
           </p>
 
           {!submitted ? (
@@ -58,7 +57,7 @@ const ForgotPassword = () => {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-sm font-medium text-foreground mb-2"
+                  className="editorial-label block text-sm text-ink mb-2"
                 >
                   Email Address
                 </label>
@@ -66,14 +65,15 @@ const ForgotPassword = () => {
                   <input
                     id="email"
                     type="email"
+                    autoComplete="email"
                     data-testid="forgot-password-email-input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full bg-background border border-border rounded-lg pl-11 pr-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none placeholder:text-muted-foreground/50"
-                    placeholder="your@email.com"
+                    className={inputClass}
+                    placeholder="name@example.com"
                   />
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60 w-5 h-5" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted w-4 h-4" strokeWidth={1.75} />
                 </div>
               </div>
 
@@ -83,17 +83,14 @@ const ForgotPassword = () => {
                 disabled={loading}
                 fullWidth
               >
-                {loading ? "Sending link..." : "Send Reset Link"}
+                {loading ? 'Sending link…' : 'Send Reset Link'}
               </ActionButton>
             </form>
           ) : (
-            <div className="space-y-6 text-center">
-              <div className="rounded-full bg-primary/10 p-4 w-16 h-16 flex items-center justify-center mx-auto text-primary">
-                <Mail className="w-8 h-8" />
+            <div className="space-y-6">
+              <div className="border-l-2 border-signal bg-paper p-4 text-sm text-ink-2">
+                We’ve sent a password reset email to <strong className="text-ink">{email}</strong>. The link will expire in 15 minutes.
               </div>
-              <p className="text-sm text-muted-foreground">
-                We've sent a password reset email to <strong>{email}</strong>. The link will expire in 15 minutes.
-              </p>
               <ActionButton
                 variant="secondary"
                 onClick={() => setSubmitted(false)}
@@ -104,17 +101,17 @@ const ForgotPassword = () => {
             </div>
           )}
 
-          <div className="mt-6 text-center">
+          <div className="mt-8 pt-6 border-t border-rule text-center">
             <Link
               to="/login"
               data-testid="forgot-password-login-link"
-              className="inline-flex items-center gap-2 text-primary hover:opacity-80 font-medium text-sm transition-all"
+              className="editorial-label inline-flex items-center gap-2 text-ink hover:text-signal text-sm transition-colors duration-150"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to Login
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} /> Back to Login
             </Link>
           </div>
         </div>
-      </MotionDiv>
+      </div>
     </div>
   );
 };

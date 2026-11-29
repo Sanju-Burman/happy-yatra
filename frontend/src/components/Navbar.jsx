@@ -1,108 +1,141 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Compass, User, LogOut, Sun, Moon, Menu, X, Shield } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { useTheme } from '@/components/theme-provider.jsx';
 import ActionButton from '@/components/ActionButton.jsx';
 
 const Navbar = ({ user, onLogout }) => {
-  const MotionDiv = motion.div;
   const { theme, setTheme } = useTheme();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  if (location.pathname.startsWith('/admin')) {
+    return null;
+  }
 
   const handleLogout = async () => {
     setIsMobileMenuOpen(false);
     await onLogout();
-    toast.success('Logged out successfully');
+    toast.success('Logged out');
   };
+
+  const navLinkClass =
+    'editorial-label text-sm text-ink-2 hover:text-ink underline-offset-4 decoration-rule-2 hover:underline hover:decoration-signal py-2 transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2';
 
   const NavLinks = ({ onClick }) => (
     <>
       <button
+        type="button"
         onClick={() => {
           setTheme(theme === "dark" ? "light" : "dark");
           if (onClick) onClick();
         }}
-        className="p-2 rounded-full hover:bg-accent text-muted-foreground transition-colors mx-auto md:mx-0 flex items-center justify-center gap-2"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border border-rule bg-paper px-3 text-ink-2 hover:bg-paper-2 hover:text-ink transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         aria-label="Toggle theme"
       >
-        {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-        <span className="md:hidden">Toggle Theme</span>
+        {theme === 'dark' ? <Sun className="w-4 h-4" strokeWidth={1.75} /> : <Moon className="w-4 h-4" strokeWidth={1.75} />}
+        <span className="md:hidden editorial-label text-sm">
+          {theme === 'dark' ? 'Light paper' : 'Dark ink'}
+        </span>
       </button>
 
       {user?.role === 'admin' && (
-        <Link to="/admin" onClick={onClick} className="font-semibold text-amber-500 hover:text-amber-600 transition-colors text-center md:text-left flex items-center justify-center md:justify-start gap-2">
-          <Shield className="w-4 h-4" />
+        <Link
+          to="/admin"
+          onClick={onClick}
+          className="editorial-label text-sm text-ink hover:text-signal inline-flex items-center gap-1.5 py-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+        >
+          <Shield className="w-4 h-4" strokeWidth={1.75} />
           Admin
         </Link>
       )}
 
       {user ? (
         <>
-          <Link onClick={onClick} to="/survey" className="font-medium text-muted-foreground hover:text-primary transition-colors text-center md:text-left" data-testid="nav-survey-link">Survey</Link>
-          <Link onClick={onClick} to="/recommendations" className="font-medium text-muted-foreground hover:text-primary transition-colors text-center md:text-left" data-testid="nav-recommendations-link">Recommendations</Link>
-          <Link onClick={onClick} to="/profile" className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center justify-center md:justify-start gap-2" data-testid="nav-profile-link">
-            <User className="w-4 h-4" strokeWidth={1.5} />
+          <Link onClick={onClick} to="/survey" className={navLinkClass} data-testid="nav-survey-link">
+            Survey
+          </Link>
+          <Link onClick={onClick} to="/recommendations" className={navLinkClass} data-testid="nav-recommendations-link">
+            Recommendations
+          </Link>
+          <Link
+            onClick={onClick}
+            to="/profile"
+            className={`${navLinkClass} inline-flex items-center gap-1.5`}
+            data-testid="nav-profile-link"
+          >
+            <User className="w-4 h-4" strokeWidth={1.75} />
             Profile
           </Link>
-          <button onClick={handleLogout} className="font-medium text-muted-foreground hover:text-primary transition-colors flex items-center justify-center md:justify-start gap-2" data-testid="logout-button">
-            <LogOut className="w-4 h-4" strokeWidth={1.5} />
+          <button
+            type="button"
+            onClick={handleLogout}
+            className={`${navLinkClass} inline-flex items-center gap-1.5 bg-transparent border-0 cursor-pointer`}
+            data-testid="logout-button"
+          >
+            <LogOut className="w-4 h-4" strokeWidth={1.75} />
             Logout
           </button>
         </>
       ) : (
         <>
-          <Link onClick={onClick} to="/login" className="font-medium text-muted-foreground hover:text-primary transition-colors text-center md:text-left" data-testid="nav-login-link">Login</Link>
-          <ActionButton onClick={onClick} to="/signup" size="sm" className="mx-auto w-fit md:mx-0" data-testid="nav-signup-button">Get Started</ActionButton>
+          <Link onClick={onClick} to="/login" className={navLinkClass} data-testid="nav-login-link">
+            Login
+          </Link>
+          <ActionButton onClick={onClick} to="/signup" size="sm" data-testid="nav-signup-button">
+            Start planning
+          </ActionButton>
         </>
       )}
     </>
   );
 
   return (
-    <nav data-testid="main-navbar" className="backdrop-blur-md bg-background/80 border-b border-border sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 py-4">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 group" data-testid="logo-link">
-            <Compass className="w-8 h-8 text-primary transition-transform group-hover:rotate-45" strokeWidth={1.5} />
-            <span className="text-2xl font-heading font-bold tracking-tight text-foreground">Happy Yatra</span>
+    <header
+      data-testid="main-navbar"
+      className="bg-paper border-b border-rule sticky top-0 z-[var(--z-sticky-nav)]"
+    >
+      <div className="container">
+        <div className="flex min-h-[72px] items-center justify-between gap-6">
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 no-underline group focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+            data-testid="logo-link"
+            aria-label="Happy Yatraa home"
+          >
+            <Compass className="w-6 h-6 text-ink shrink-0" strokeWidth={1.75} />
+            <span className="editorial-display text-2xl text-ink leading-none">
+              Happy Yatraa
+            </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
             <NavLinks />
-          </div>
+          </nav>
 
-          {/* Mobile Menu Toggle */}
           <div className="md:hidden flex items-center">
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-foreground focus:outline-none"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-rule bg-paper text-ink focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               aria-label="Toggle mobile menu"
+              aria-expanded={isMobileMenuOpen}
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Nav Drawer */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <MotionDiv
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-border bg-background"
-          >
-            <div className="flex flex-col gap-6 py-6 px-6 shadow-inner">
-              <NavLinks onClick={() => setIsMobileMenuOpen(false)} />
-            </div>
-          </MotionDiv>
-        )}
-      </AnimatePresence>
-    </nav>
+      {isMobileMenuOpen && (
+        <nav aria-label="Mobile" className="md:hidden border-t border-rule bg-paper-2">
+          <div className="container py-6 flex flex-col items-start gap-4">
+            <NavLinks onClick={() => setIsMobileMenuOpen(false)} />
+          </div>
+        </nav>
+      )}
+    </header>
   );
 };
 

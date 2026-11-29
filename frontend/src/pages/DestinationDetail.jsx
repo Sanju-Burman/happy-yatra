@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getDestination, saveDestination, unsaveDestination, getSavedDestinations } from '@/api.jsx';
 import { toast } from 'sonner';
-import { MapPin, Heart, ArrowLeft, DollarSign, Tag, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { MapPin, Heart, ArrowLeft, Tag, Sparkles } from 'lucide-react';
 import MapPlaceholder from '@/components/MapPlaceholder.jsx';
 
 const DestinationDetail = () => {
@@ -21,7 +20,7 @@ const DestinationDetail = () => {
         if (destData.success) {
           setDestination(destData.data);
         } else {
-          setDestination(destData); // Fallback for direct response
+          setDestination(destData);
         }
       } catch (error) {
         console.error('Error fetching destination:', error);
@@ -35,10 +34,12 @@ const DestinationDetail = () => {
       try {
         const savedData = await getSavedDestinations();
         if (savedData && savedData.data) {
-          setIsSaved(Array.isArray(savedData.data) && savedData.data.some(d => (d._id?.toString() || d.id?.toString()) === id.toString()));
+          setIsSaved(
+            Array.isArray(savedData.data) &&
+              savedData.data.some((d) => (d._id?.toString() || d.id?.toString()) === id.toString())
+          );
         }
       } catch (error) {
-        // Silently fail saved status fetch as it's non-critical for page load
         console.debug('Error fetching saved status:', error);
       }
     };
@@ -59,7 +60,7 @@ const DestinationDetail = () => {
         setIsSaved(true);
         toast.success('Added to saved destinations');
       }
-    } catch (error) {
+    } catch {
       toast.error('Failed to update saved status');
     } finally {
       setSavingState(false);
@@ -68,140 +69,135 @@ const DestinationDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">Loading destination...</p>
+      <div className="min-h-[60dvh] flex items-center justify-center bg-paper">
+        <p className="editorial-label text-sm text-ink-muted">Loading destination…</p>
       </div>
     );
   }
 
   if (!destination) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">Destination not found</p>
+      <div className="min-h-[60dvh] flex items-center justify-center bg-paper">
+        <p className="editorial-label text-sm text-ink-muted">Destination not found</p>
       </div>
     );
   }
 
   return (
-    <div data-testid="destination-detail-page" className="min-h-screen">
-      {/* Hero Image */}
-      <div className="relative h-[60vh] overflow-hidden">
+    <div data-testid="destination-detail-page" className="min-h-[calc(100dvh-73px)] bg-paper">
+      {/* Cover Image Plate */}
+      <div className="relative h-[56dvh] min-h-[380px] overflow-hidden bg-scrim">
         <img
           src={destination.imageUrl}
           alt={destination.name}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover editorial-photo-outline"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-scrim/90 via-scrim/35 to-scrim/15"
+        />
 
         {/* Back Button */}
         <button
+          type="button"
           onClick={() => navigate(-1)}
           data-testid="destination-back-button"
-          className="absolute top-8 left-8 bg-card/90 backdrop-blur-sm rounded-full p-3 hover:bg-card transition-all shadow-lg"
+          aria-label="Go back"
+          className="absolute top-6 left-6 h-11 w-11 flex items-center justify-center bg-paper text-ink border border-rule hover:bg-paper-2 active:translate-y-px transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
-          <ArrowLeft className="w-6 h-6 text-foreground" strokeWidth={1.5} />
+          <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
         </button>
 
         {/* Save Button */}
         <button
+          type="button"
           onClick={handleSaveToggle}
           disabled={savingState}
           data-testid="destination-save-button"
-          className="absolute top-8 right-8 bg-card/90 backdrop-blur-sm rounded-full p-3 hover:bg-card transition-all shadow-lg disabled:opacity-50"
+          aria-label={isSaved ? 'Remove from saved destinations' : 'Save destination'}
+          className="absolute top-6 right-6 h-11 w-11 flex items-center justify-center bg-paper text-ink border border-rule hover:bg-paper-2 active:translate-y-px transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
           <Heart
-            className={`w-6 h-6 transition-colors ${isSaved ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`}
-            strokeWidth={1.5}
+            className={`w-5 h-5 ${isSaved ? 'fill-signal text-signal' : 'text-ink-2'}`}
+            strokeWidth={1.75}
           />
         </button>
 
         {/* Title Overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 lg:p-24">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <MapPin className="w-5 h-5 text-white" strokeWidth={1.5} />
-              <span className="text-white font-mono text-sm uppercase tracking-wide">{destination.location}</span>
+        <div className="absolute bottom-0 left-0 right-0 pb-10 pt-16">
+          <div className="container">
+            <div className="flex items-center gap-2 mb-3 text-scrim-ink/90 editorial-label text-sm">
+              <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <span>{destination.location}</span>
             </div>
-            <h1 className="font-heading text-5xl md:text-6xl font-bold text-white mb-4 tracking-tight">
+            <h1 className="editorial-display text-scrim-ink">
               {destination.name}
             </h1>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 py-12">
-        <div className="grid lg:grid-cols-3 gap-12">
+      <div className="container py-14 md:py-20">
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
           {/* Main Content */}
-          <div className="lg:col-span-2">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <h2 className="font-heading text-3xl font-bold text-foreground mb-4">About</h2>
-              <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-                {destination.description || `Discover the breathtaking beauty and unique culture of ${destination.name}. Located in ${destination.location}, this destination offers a perfect blend of adventure and relaxation for every traveler.`}
+          <div className="lg:col-span-8 space-y-12">
+            <section className="editorial-opens">
+              <h2 className="editorial-display text-3xl text-ink mb-4">About</h2>
+              <p className="text-ink-2 text-lg leading-relaxed max-w-[65ch]">
+                {destination.description ||
+                  `Discover the beauty and culture of ${destination.name}. Located in ${destination.location}, this destination balances discovery and quiet downtime.`}
               </p>
+            </section>
 
-              <h3 className="font-heading text-2xl font-bold text-secondary mb-4">Location</h3>
+            <section className="editorial-opens">
+              <h3 className="editorial-display text-2xl text-ink mb-4">Location</h3>
               <MapPlaceholder destinations={[destination]} />
-            </motion.div>
+            </section>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="bg-card p-8 rounded-xl sticky top-24 border border-border"
-            >
-              <h3 className="font-heading text-2xl font-bold text-foreground mb-6">Details</h3>
+          {/* Editorial Spec Sheet Sidebar */}
+          <aside className="lg:col-span-4">
+            <div className="bg-paper-2 border-t-4 border-ink border-x border-b border-x-rule border-b-rule p-7 sticky top-24">
+              <h3 className="editorial-display text-2xl text-ink mb-6">Details</h3>
 
-              <div className="space-y-6">
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="font-medium text-foreground">Average Cost</span>
-                  </div>
-                  <span className="inline-block bg-muted px-4 py-2 rounded-lg text-sm font-medium text-foreground capitalize">
+              <dl className="divide-y divide-rule">
+                <div className="py-4 first:pt-0">
+                  <dt className="editorial-label text-xs text-ink-muted mb-1">Average Cost</dt>
+                  <dd className="editorial-display num text-2xl text-ink">
                     ${destination.averageCost}
-                  </span>
+                  </dd>
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Tag className="w-5 h-5 text-primary" strokeWidth={1.5} />
-                    <span className="font-medium text-foreground">Category</span>
-                  </div>
-                  <span className="inline-block bg-muted px-4 py-2 rounded-lg text-sm font-medium text-foreground">
+                <div className="py-4">
+                  <dt className="editorial-label text-xs text-ink-muted flex items-center gap-1.5 mb-2">
+                    <Tag className="w-3.5 h-3.5 text-signal" strokeWidth={1.75} />
+                    Category
+                  </dt>
+                  <dd className="editorial-label inline-block bg-paper border border-rule px-3 py-1.5 text-sm text-ink">
                     {destination.styles?.[0] || 'Travel'}
-                  </span>
+                  </dd>
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Sparkles className="w-5 h-5 text-primary" strokeWidth={1.5} />
-                    <span className="font-medium text-foreground">Best For</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
+                <div className="py-4 last:pb-0">
+                  <dt className="editorial-label text-xs text-ink-muted flex items-center gap-1.5 mb-3">
+                    <Sparkles className="w-3.5 h-3.5 text-signal" strokeWidth={1.75} />
+                    Best For
+                  </dt>
+                  <dd className="flex flex-wrap gap-2">
                     {(destination.tags || []).map((tag, idx) => (
                       <span
                         key={idx}
-                        className="bg-muted px-3 py-1 rounded-full text-xs font-medium text-foreground capitalize"
+                        className="editorial-label bg-paper border border-rule px-3 py-1 text-xs text-ink-2 capitalize"
                       >
                         {tag}
                       </span>
                     ))}
-                  </div>
+                  </dd>
                 </div>
-              </div>
-            </motion.div>
-          </div>
+              </dl>
+            </div>
+          </aside>
         </div>
       </div>
     </div>

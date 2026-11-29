@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { ArrowRight, Sparkles, MapPin, Heart, TrendingUp } from "lucide-react";
-import { motion } from "framer-motion";
-import { getDestinations, getSavedDestinations } from "@/api.jsx";
-import DestinationCard from "@/components/DestinationCard.jsx";
-import ActionButton from "@/components/ActionButton.jsx";
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Sparkles, MapPin, Heart } from 'lucide-react';
+import { getDestinations, getSavedDestinations } from '@/api.jsx';
+import DestinationCard from '@/components/DestinationCard.jsx';
+import ActionButton from '@/components/ActionButton.jsx';
+
+const HERO_IMG_SRC =
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg/1280px-Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg';
+const HERO_IMG_SRCSET =
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg/960px-Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg/1280px-Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg/1920px-Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg 1920w';
 
 const Landing = ({ user }) => {
-  const MotionDiv = motion.div;
   const [trendingDestinations, setTrendingDestinations] = useState([]);
   const [otherDestinations, setOtherDestinations] = useState([]);
   const [savedIds, setSavedIds] = useState(new Set());
@@ -22,8 +25,8 @@ const Landing = ({ user }) => {
     };
 
     handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
@@ -31,7 +34,7 @@ const Landing = ({ user }) => {
       try {
         const [response, savedData] = await Promise.all([
           getDestinations(1, 20),
-          user ? getSavedDestinations().catch(() => ({ data: [] })) : Promise.resolve({ data: [] })
+          user ? getSavedDestinations().catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
         ]);
         const data = Array.isArray(response.data) ? response.data : [];
 
@@ -42,11 +45,11 @@ const Landing = ({ user }) => {
         setOtherDestinations(others);
 
         const ids = new Set(
-          (Array.isArray(savedData?.data) ? savedData.data : []).map(d => d._id || d.id)
+          (Array.isArray(savedData?.data) ? savedData.data : []).map((d) => d._id || d.id)
         );
         setSavedIds(ids);
       } catch (error) {
-        console.error("Error fetching destinations:", error);
+        console.error('Error fetching destinations:', error);
       } finally {
         setLoading(false);
       }
@@ -58,44 +61,68 @@ const Landing = ({ user }) => {
   const remainingLimit = Math.max(0, viewLimit - displayedTrending.length);
   const displayedOthers = otherDestinations.slice(0, remainingLimit);
 
+  const features = [
+    {
+      icon: Sparkles,
+      title: 'AI-Powered Recommendations',
+      desc: 'Algorithms analyze your travel style and budget to match destinations.',
+    },
+    {
+      icon: MapPin,
+      title: 'Interactive Maps',
+      desc: 'Inspect each destination with integrated Google Maps before you plan.',
+    },
+    {
+      icon: Heart,
+      title: 'Save Your Favorites',
+      desc: 'Keep a shortlist of places you want to revisit and compare.',
+    },
+  ];
+
   return (
     <div data-testid="landing-page" className="relative">
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
+      {/* Ledge Hero */}
+      <section className="relative min-h-[82dvh] flex items-end overflow-hidden bg-scrim">
+        <figure
+          className="absolute inset-0 m-0"
+          data-slot="hero"
+          data-alt="Golden limestone cliffs above calm water at sunset"
+        >
           <img
-            src="https://images.unsplash.com/photo-1732808460864-b8e5eb489a52?auto=format,compress&q=80&w=1200&fm=webp"
-            alt="Hero Background"
+            src={HERO_IMG_SRC}
+            srcSet={HERO_IMG_SRCSET}
+            sizes="100vw"
+            alt="Golden limestone cliffs glowing at sunset over a calm wide lake"
+            width="4912"
+            height="3264"
+            fetchPriority="high"
+            style={{ objectPosition: '60% 60%' }}
             className="w-full h-full object-cover"
-            width="1200"
-            height="800"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-background"></div>
-        </div>
+          <div
+            data-keep
+            aria-hidden="true"
+            className="absolute inset-0 z-[2] bg-gradient-to-t from-scrim/90 via-scrim/45 to-scrim/15"
+          />
+        </figure>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 lg:px-24 py-20">
-          <MotionDiv
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-3xl"
-          >
-            <h1 className="font-heading text-white text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight tracking-tight mb-6">
+        <div className="container relative z-10 pt-24 pb-12 md:pb-16">
+          <div className="max-w-3xl">
+            <h1 className="editorial-display text-scrim-ink mb-5">
               Discover Your Perfect Destination
             </h1>
-            <p className="text-white/90 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl">
-              Personalized travel recommendations powered by AI. Tell us your
-              preferences, and we'll guide you to unforgettable places.
+            <p className="editorial-standfirst text-scrim-ink/90 text-lg md:text-xl mb-8 max-w-[46ch]">
+              Personalised AI travel recommendations shaped around your pace and budget.
             </p>
-            <div className="flex gap-4 flex-wrap">
+            <div className="flex flex-wrap items-center gap-4">
               {user ? (
                 <ActionButton
                   to="/survey"
                   data-testid="hero-start-survey-button"
                   size="lg"
                 >
-                  Start Your Journey{" "}
-                  <ArrowRight className="w-5 h-5" strokeWidth={2} />
+                  Start Your Journey
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </ActionButton>
               ) : (
                 <>
@@ -104,8 +131,8 @@ const Landing = ({ user }) => {
                     data-testid="hero-signup-button"
                     size="lg"
                   >
-                    Get Started{" "}
-                    <ArrowRight className="w-5 h-5" strokeWidth={2} />
+                    Get Started
+                    <ArrowRight className="w-4 h-4" strokeWidth={2} />
                   </ActionButton>
                   <ActionButton
                     to="/login"
@@ -118,208 +145,144 @@ const Landing = ({ user }) => {
                 </>
               )}
             </div>
-          </MotionDiv>
+          </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 md:py-32 px-6 md:px-12 lg:px-24">
-        <div className="max-w-7xl mx-auto">
-          <MotionDiv
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4 tracking-tight">
+      {/* Editorial Statement & Ruled Feature Ledger */}
+      <section className="py-24 md:py-32 bg-paper">
+        <div className="container">
+          <div className="editorial-opens grid gap-6 md:grid-cols-12 items-baseline mb-14">
+            <h2 className="editorial-display text-ink md:col-span-6">
               Why Choose Happy Yatraa
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Intelligent recommendations tailored just for you
+            <p className="editorial-standfirst text-ink-2 text-lg md:text-xl md:col-span-6">
+              Intelligent recommendations tailored just for you.
             </p>
-          </MotionDiv>
+          </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Sparkles,
-                title: "AI-Powered Recommendations",
-                desc: "Advanced algorithms analyze your preferences to suggest perfect destinations",
-              },
-              {
-                icon: MapPin,
-                title: "Interactive Maps",
-                desc: "Visualize destinations with integrated Google Maps for better planning",
-              },
-              {
-                icon: Heart,
-                title: "Save Your Favorites",
-                desc: "Build your travel wishlist by saving destinations you love",
-              },
-            ].map((feature, idx) => (
-              <MotionDiv
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: idx * 0.1 }}
-                viewport={{ once: true }}
+          <div className="grid md:grid-cols-3 border-t border-b border-rule divide-y md:divide-y-0 md:divide-x divide-rule">
+            {features.map((feature, idx) => (
+              <div
+                key={feature.title}
                 data-testid={`feature-card-${idx}`}
-                className="bg-muted p-8 rounded-xl border border-transparent hover:border-primary/20 transition-all duration-300"
+                className="py-8 md:px-8 first:md:pl-0 last:md:pr-0 flex flex-col gap-3"
               >
-                <feature.icon
-                  className="w-12 h-12 text-primary mb-4"
-                  strokeWidth={1.5}
-                />
-                <h3 className="font-heading text-xl font-semibold text-foreground mb-3">
-                  {feature.title}
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
+                <div className="flex items-center gap-2.5 text-ink">
+                  <feature.icon className="w-5 h-5 text-signal shrink-0" strokeWidth={1.75} />
+                  <h3 className="editorial-display text-2xl text-ink">
+                    {feature.title}
+                  </h3>
+                </div>
+                <p className="text-ink-2 text-base leading-relaxed">
                   {feature.desc}
                 </p>
-              </MotionDiv>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Trending Destinations */}
-      <section className="py-20 md:py-32 px-6 md:px-12 lg:px-24 bg-background">
-        <div className="max-w-7xl mx-auto">
-          <MotionDiv
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="flex items-center justify-between mb-12"
-          >
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp
-                  className="w-6 h-6 text-primary"
-                  strokeWidth={1.5}
-                />
-                <span className="font-mono text-xs uppercase tracking-wide text-primary">
-                  Popular Picks
-                </span>
-              </div>
-              <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground tracking-tight">
-                Trending Destinations
-              </h2>
+      {/* Destinations Showcase */}
+      {loading ? (
+        <section className="pb-28 bg-paper">
+          <div className="container">
+            <div className="editorial-opens mb-10">
+              <h2 className="editorial-display text-ink">Trending Destinations</h2>
             </div>
-          </MotionDiv>
-
-          {loading ? (
-            <div className="text-center py-12">Loading destinations...</div>
-          ) : (
-            <>
-              {displayedTrending.length === 0 &&
-              displayedOthers.length === 0 ? (
-                <div
-                  data-testid="empty-state"
-                  className="col-span-full text-center py-12 text-muted-foreground bg-muted/30 rounded-2xl border-2 border-dashed border-border"
-                >
-                  <p className="text-lg">
-                    No destinations available at the moment.
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+              {[1, 2, 3, 4].map((item) => (
+                <div key={item} className="border border-rule bg-paper-2">
+                  <div className="aspect-[4/3] bg-paper-3" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-3 w-24 bg-paper-3" />
+                    <div className="h-6 w-40 bg-paper-3" />
+                    <div className="h-4 w-full bg-paper-3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : displayedTrending.length === 0 && displayedOthers.length === 0 ? (
+        <section className="pb-28 bg-paper">
+          <div className="container">
+            <div
+              data-testid="empty-state"
+              className="editorial-well p-12 text-center border border-dashed border-rule-2"
+            >
+              <p className="editorial-standfirst text-lg text-ink-2 mb-6">
+                No destinations are available right now.
+              </p>
+              <ActionButton to={user ? '/survey' : '/signup'} variant="secondary">
+                {user ? 'Update your preferences' : 'Create an account'}
+              </ActionButton>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <>
+          {displayedTrending.length > 0 && (
+            <section data-testid="trending-section" className="pb-24 md:pb-32 bg-paper">
+              <div className="container">
+                <div className="editorial-opens grid gap-4 md:grid-cols-12 items-baseline mb-12">
+                  <h2 className="editorial-display text-ink md:col-span-7">
+                    Trending Destinations
+                  </h2>
+                  <p className="text-ink-2 text-base md:col-span-5 md:text-right">
+                    Popular picks explored by travelers right now.
                   </p>
                 </div>
-              ) : (
-                <div className="space-y-16">
-                  {/* Trending Section */}
-                  {displayedTrending.length > 0 && (
-                    <div data-testid="trending-section">
-                      <div className="flex items-center justify-between mb-8">
-                        <div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <TrendingUp
-                              className="w-5 h-5 text-primary"
-                              strokeWidth={1.5}
-                            />
-                            <span className="font-mono text-xs uppercase tracking-wide text-primary">
-                              Featured
-                            </span>
-                          </div>
-                          <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
-                            Trending Destinations
-                          </h2>
-                        </div>
-                      </div>
-                      <div
-                        data-testid="trending-grid"
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-                      >
-                        {displayedTrending.map((destination, idx) => (
-                          <MotionDiv
-                            key={destination._id || destination.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{
-                              duration: 0.6,
-                              delay: (idx % 4) * 0.1,
-                            }}
-                            viewport={{ once: true }}
-                          >
-                            <DestinationCard
-                              destination={destination}
-                              showSaveButton={!!user}
-                              isSaved={savedIds.has(destination._id || destination.id)}
-                            />
-                          </MotionDiv>
-                        ))}
-                      </div>
-                    </div>
-                  )}
 
-                  {/* Other Section (Independent) */}
-                  {displayedOthers.length > 0 && (
-                    <div data-testid="others-section">
-                      <div className="flex items-center justify-between mb-8">
-                        <div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <Sparkles
-                              className="w-5 h-5 text-primary"
-                              strokeWidth={1.5}
-                            />
-                            <span className="font-mono text-xs uppercase tracking-wide text-primary">
-                              Discover More
-                            </span>
-                          </div>
-                          <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
-                            Explore Our Recommendations
-                          </h2>
-                        </div>
-                      </div>
-                      <div
-                        data-testid="others-grid"
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-                      >
-                        {displayedOthers.map((destination, idx) => (
-                          <MotionDiv
-                            key={destination._id || destination.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{
-                              duration: 0.6,
-                              delay: (idx % 4) * 0.1,
-                            }}
-                            viewport={{ once: true }}
-                          >
-                            <DestinationCard
-                              destination={destination}
-                              showSaveButton={!!user}
-                              isSaved={savedIds.has(destination._id || destination.id)}
-                            />
-                          </MotionDiv>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                <div
+                  data-testid="trending-grid"
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+                >
+                  {displayedTrending.map((destination) => (
+                    <DestinationCard
+                      key={destination._id || destination.id}
+                      destination={destination}
+                      showSaveButton={!!user}
+                      isSaved={savedIds.has(destination._id || destination.id)}
+                    />
+                  ))}
                 </div>
-              )}
-            </>
+              </div>
+            </section>
           )}
-        </div>
-      </section>
+
+          {displayedOthers.length > 0 && (
+            <section data-testid="others-section" className="editorial-well py-24 md:py-28">
+              <div className="container">
+                <div className="grid gap-4 md:grid-cols-12 items-baseline mb-12">
+                  <h2 className="editorial-display text-ink md:col-span-7">
+                    Explore Our Recommendations
+                  </h2>
+                  <div className="md:col-span-5 md:text-right">
+                    <ActionButton to={user ? '/survey' : '/signup'} variant="secondary" size="sm">
+                      {user ? 'Retake survey' : 'Personalise your list'}
+                    </ActionButton>
+                  </div>
+                </div>
+
+                <div
+                  data-testid="others-grid"
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+                >
+                  {displayedOthers.map((destination) => (
+                    <DestinationCard
+                      key={destination._id || destination.id}
+                      destination={destination}
+                      showSaveButton={!!user}
+                      isSaved={savedIds.has(destination._id || destination.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+        </>
+      )}
     </div>
   );
 };

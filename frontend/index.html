@@ -5,7 +5,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,300..600&display=swap"
       rel="stylesheet"
     />
     <link
@@ -14,10 +14,10 @@
       href="/happy_yatra_black_circle.ico"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Happy Yatraa - AI Powered Travel Recommendations</title>
+    <title>Happy Yatraa — Personalised Travel Recommendations</title>
     <meta
       name="description"
-      content="Discover your perfect destination with Happy Yatraa. Personalised travel recommendations powered by AI. Tell us your preferences, and we'll guide you to unforgettable places."
+      content="Discover destinations matched to your travel style, pace, and budget with Happy Yatraa."
     />
 
     <!-- Open Graph / Facebook -->
@@ -25,11 +25,11 @@
     <meta property="og:url" content="https://happyyatra.netlify.app/" />
     <meta
       property="og:title"
-      content="Happy Yatraa - AI Powered Travel Recommendations"
+      content="Happy Yatraa — Personalised Travel Recommendations"
     />
     <meta
       property="og:description"
-      content="Discover your perfect destination with personalised AI travel guide."
+      content="Discover destinations matched to your travel style, pace, and budget with Happy Yatraa."
     />
     <meta
       property="og:image"
@@ -41,11 +41,11 @@
     <meta property="twitter:url" content="https://happyyatra.netlify.app/" />
     <meta
       property="twitter:title"
-      content="Happy Yatraa - AI Powered Travel Recommendations"
+      content="Happy Yatraa — Personalised Travel Recommendations"
     />
     <meta
       property="twitter:description"
-      content="Discover your perfect destination with personalised AI travel guide."
+      content="Discover destinations matched to your travel style, pace, and budget with Happy Yatraa."
     />
     <meta
       property="twitter:image"
@@ -66,47 +66,53 @@
         }
       }
     </script>
-    <style>
-      :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
-      }
-
-      .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-      }
-
-      body {
-        background-color: hsl(var(--background));
-        color: hsl(var(--foreground));
-        font-family: "DM Sans", sans-serif;
-        margin: 0;
-      }
-
-      .hero-video-bg {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-      }
-
-      .hero-content {
-        position: relative;
-        z-index: 10;
-        padding: 5rem 1.5rem;
-      }
-    </style>
+    <script>
+      (function () {
+        document.documentElement.classList.add('js');
+        try {
+          var stored = localStorage.getItem('vite-ui-theme') || 'system';
+          var resolved =
+            stored === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : stored;
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(resolved);
+          document.documentElement.dataset.mode = resolved;
+        } catch (e) {}
+      })();
+    </script>
     <link
       rel="preload"
       as="image"
-      href="https://images.unsplash.com/photo-1732808460864-b8e5eb489a52?auto=format,compress&q=80&w=1200&fm=webp"
-      width="1200"
-      height="800"
+      href="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg/1280px-Olkhon_Island%2C_Capes%2C_cliffs_at_sunset%2C_Lake_Baikal%2C_Russia.jpg"
     />
   </head>
 
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      window.hallmarkSlots = function (m) {
+        for (var k in m) {
+          if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
+          var v = m[k];
+          var s = document.querySelector('[data-slot="' + k + '"]');
+          if (!s) continue;
+          var im = new Image();
+          im.src = typeof v === 'string' ? v : v.src;
+          im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || '';
+          s.querySelectorAll(':scope > img').forEach(function (o) {
+            o.remove();
+          });
+          s.prepend(im);
+        }
+      };
+      document.querySelectorAll('[data-slot] img').forEach(function (i) {
+        if (i.complete && !i.naturalWidth) i.remove();
+        else i.addEventListener('error', function () { i.remove(); }, { once: true });
+      });
+    </script>
   </body>
 </html>

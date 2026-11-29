@@ -1,19 +1,20 @@
-import React, { useState } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import { resetPassword } from "@/api.jsx";
-import { toast } from "sonner";
-import { Eye, EyeOff, Lock, ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
-import ActionButton from "@/components/ActionButton.jsx";
+import React, { useState } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { resetPassword } from '@/api.jsx';
+import { toast } from 'sonner';
+import { Eye, EyeOff, Lock, ArrowLeft } from 'lucide-react';
+import ActionButton from '@/components/ActionButton.jsx';
+
+const inputClass =
+  'w-full min-h-[48px] bg-paper border border-rule-2 rounded-none pl-11 pr-12 py-3 text-base text-ink placeholder:text-ink-muted/70 outline-2 outline-transparent outline-offset-[-2px] focus-visible:outline-focus focus:border-ink transition-colors duration-150';
 
 const ResetPassword = () => {
-  const MotionDiv = motion.div;
   const [searchParams] = useSearchParams();
-  const token = searchParams.get("token");
+  const token = searchParams.get('token');
   const navigate = useNavigate();
 
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -21,17 +22,17 @@ const ResetPassword = () => {
     e.preventDefault();
 
     if (!token) {
-      toast.error("Password reset token is missing from the link");
+      toast.error('Password reset token is missing from the link');
       return;
     }
 
     if (password.length < 6) {
-      toast.error("Password must be at least 6 characters");
+      toast.error('Password must be at least 6 characters');
       return;
     }
 
     if (password !== confirmPassword) {
-      toast.error("Passwords do not match");
+      toast.error('Passwords do not match');
       return;
     }
 
@@ -39,10 +40,14 @@ const ResetPassword = () => {
 
     try {
       await resetPassword(token, password);
-      toast.success("Password reset successfully! Please login with your new password.");
-      navigate("/login");
+      toast.success('Password reset complete. Please log in with your new password.');
+      navigate('/login');
     } catch (error) {
-      toast.error(error.response?.data?.detail || error.response?.data?.message || "Failed to reset password");
+      toast.error(
+        error.response?.data?.detail ||
+        error.response?.data?.message ||
+        'Failed to reset password'
+      );
     } finally {
       setLoading(false);
     }
@@ -51,26 +56,20 @@ const ResetPassword = () => {
   return (
     <div
       data-testid="reset-password-page"
-      className="min-h-screen flex items-center justify-center px-6 py-20"
+      className="min-h-[calc(100dvh-73px)] flex items-center justify-center px-4 py-16 bg-paper"
     >
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(180,89,63,0.16),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.08),transparent)]" />
-      <MotionDiv
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-md w-full"
-      >
-        <div className="bg-card rounded-2xl shadow-lg p-8 md:p-12 border border-border">
-          <h1 className="font-heading text-4xl font-bold text-foreground mb-2 tracking-tight">
+      <div className="max-w-md w-full">
+        <div className="bg-paper-2 border-t-4 border-ink border-x border-b border-x-rule border-b-rule p-8 md:p-10">
+          <h1 className="editorial-display text-4xl text-ink mb-2">
             New Password
           </h1>
-          <p className="text-muted-foreground mb-8">
-            Create a secure new password for your account
+          <p className="text-ink-2 mb-8">
+            Create a secure new password for your account.
           </p>
 
           {!token ? (
-            <div className="space-y-6 text-center">
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-500">
+            <div className="space-y-6">
+              <div className="border-l-2 border-destructive bg-paper p-4 text-sm text-destructive">
                 Invalid reset link. The token is missing. Please request a new link.
               </div>
               <ActionButton to="/forgot-password" fullWidth>
@@ -86,36 +85,38 @@ const ResetPassword = () => {
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-foreground mb-2"
+                  className="editorial-label block text-sm text-ink mb-2"
                 >
                   New Password
                 </label>
                 <div className="relative">
                   <input
                     id="password"
-                    type={showPassword ? "text" : "password"}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     data-testid="reset-password-input"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     minLength={6}
-                    className="w-full bg-background border border-border rounded-lg pl-11 pr-12 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none placeholder:text-muted-foreground/50"
+                    className={inputClass}
                     placeholder="••••••••"
                   />
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60 w-5 h-5" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted w-4 h-4" strokeWidth={1.75} />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-0 top-0 h-full min-w-[44px] flex items-center justify-center text-ink-muted hover:text-ink transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-2px]"
                   >
                     {showPassword ? (
-                      <EyeOff className="w-5 h-5" />
+                      <EyeOff className="w-4 h-4" strokeWidth={1.75} />
                     ) : (
-                      <Eye className="w-5 h-5" />
+                      <Eye className="w-4 h-4" strokeWidth={1.75} />
                     )}
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground/70 mt-1">
+                <p className="editorial-label text-xs text-ink-muted mt-1.5 min-h-[1lh]">
                   Minimum 6 characters
                 </p>
               </div>
@@ -123,22 +124,23 @@ const ResetPassword = () => {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="block text-sm font-medium text-foreground mb-2"
+                  className="editorial-label block text-sm text-ink mb-2"
                 >
                   Confirm New Password
                 </label>
                 <div className="relative">
                   <input
                     id="confirm-password"
-                    type={showPassword ? "text" : "password"}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     data-testid="reset-confirm-password-input"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className="w-full bg-background border border-border rounded-lg pl-11 pr-12 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none placeholder:text-muted-foreground/50"
+                    className={inputClass}
                     placeholder="••••••••"
                   />
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60 w-5 h-5" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted w-4 h-4" strokeWidth={1.75} />
                 </div>
               </div>
 
@@ -148,21 +150,21 @@ const ResetPassword = () => {
                 disabled={loading}
                 fullWidth
               >
-                {loading ? "Resetting password..." : "Reset Password"}
+                {loading ? 'Resetting password…' : 'Reset Password'}
               </ActionButton>
             </form>
           )}
 
-          <div className="mt-6 text-center">
+          <div className="mt-8 pt-6 border-t border-rule text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 text-primary hover:opacity-80 font-medium text-sm transition-all"
+              className="editorial-label inline-flex items-center gap-2 text-ink hover:text-signal text-sm transition-colors duration-150"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to Login
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} /> Back to Login
             </Link>
           </div>
         </div>
-      </MotionDiv>
+      </div>
     </div>
   );
 };

@@ -4,17 +4,17 @@ import { cn } from '@/lib/utils';
 
 const variantClasses = {
   primary:
-    'border border-primary bg-primary text-primary-foreground shadow-lg hover:bg-[#A04B32] hover:text-white hover:shadow-xl hover:-translate-y-1 disabled:border-neutral-200 disabled:bg-neutral-200 disabled:text-neutral-500 disabled:shadow-none disabled:hover:translate-y-0',
+    'border border-ink bg-ink text-paper hover:bg-ink-2 active:translate-y-px disabled:opacity-55 disabled:cursor-not-allowed disabled:translate-y-0',
   secondary:
-    'border border-border bg-transparent text-foreground hover:bg-accent hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0',
+    'border border-ink bg-transparent text-ink hover:bg-paper-2 active:translate-y-px disabled:opacity-55 disabled:cursor-not-allowed disabled:translate-y-0',
   heroSecondary:
-    'border-2 border-white bg-transparent text-white hover:bg-[#A04B32] hover:text-secondary hover:-translate-y-1 disabled:opacity-50 disabled:hover:translate-y-0',
+    'border border-paper bg-ink/40 text-paper hover:bg-ink/70 active:translate-y-px disabled:opacity-55 disabled:cursor-not-allowed disabled:translate-y-0',
 };
 
 const sizeClasses = {
-  sm: 'px-6 py-2 text-sm',
-  md: 'px-8 py-3 text-sm',
-  lg: 'px-8 py-4 text-base',
+  sm: 'min-h-[40px] px-5 text-sm',
+  md: 'min-h-[48px] px-6 text-base',
+  lg: 'min-h-[52px] px-7 text-base',
 };
 
 const ActionButton = React.forwardRef(
@@ -32,7 +32,7 @@ const ActionButton = React.forwardRef(
     ref
   ) => {
     const classes = cn(
-      'group inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50',
+      'editorial-label group inline-flex items-center justify-center gap-2 rounded-none whitespace-nowrap no-underline cursor-pointer transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2',
       variantClasses[variant],
       sizeClasses[size],
       fullWidth && 'w-full',

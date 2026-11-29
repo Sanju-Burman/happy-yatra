@@ -1,41 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Users, MapPin, ClipboardCheck, Zap, 
-  TrendingUp, ArrowUpRight, BarChart as BarChartIcon, PieChart as PieChartIcon
+import {
+  Users,
+  MapPin,
+  ClipboardCheck,
+  Zap,
+  TrendingUp,
+  ArrowUpRight,
+  BarChart as BarChartIcon,
+  PieChart as PieChartIcon,
 } from 'lucide-react';
 import { adminGetAnalytics } from '@/api.jsx';
-import { 
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, 
-  PieChart, Pie, Cell, Legend, CartesianGrid 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  CartesianGrid,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 
-const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#0088fe', '#00C49F', '#FFBB28', '#FF8042'];
+const COLORS = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+];
 
-const StatCard = ({ label, value, icon: Icon, description, trend }) => (
-  <Card className="overflow-hidden border-none shadow-lg bg-card/60 backdrop-blur-md">
-    <CardContent className="p-6">
-      <div className="flex items-center justify-between">
-        <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-          <Icon size={24} />
-        </div>
-        {trend && (
-           <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 gap-1">
-             <TrendingUp size={12} /> {trend}
-           </Badge>
-        )}
+const StatCard = ({ label, value, icon, description, trend }) => (
+  <div className="p-6 bg-paper">
+    <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex items-center gap-2 editorial-label text-xs text-ink-muted">
+        {React.createElement(icon, { size: 15, className: 'text-signal', strokeWidth: 1.75 })}
+        <span>{label}</span>
       </div>
-      <div className="mt-4">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <div className="flex items-baseline gap-2">
-          <p className="text-3xl font-bold tracking-tight">{value}</p>
-          {description && <span className="text-xs text-muted-foreground">{description}</span>}
-        </div>
-      </div>
-    </CardContent>
-  </Card>
+      {trend && (
+        <span className="editorial-tag text-xs inline-flex items-center gap-1 px-2 py-0.5 num">
+          <TrendingUp size={11} /> {trend}
+        </span>
+      )}
+    </div>
+    <p className="editorial-display num text-4xl text-ink">{value}</p>
+    {description && <p className="text-xs text-ink-muted mt-1.5 editorial-label">{description}</p>}
+  </div>
 );
 
 export default function AdminAnalytics() {
@@ -59,13 +73,15 @@ export default function AdminAnalytics() {
 
   if (loading) {
     return (
-      <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="space-y-8">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-xl" />)}
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32 rounded-none" />
+          ))}
         </div>
         <div className="grid gap-6 md:grid-cols-2">
-          <Skeleton className="h-[400px] rounded-xl" />
-          <Skeleton className="h-[400px] rounded-xl" />
+          <Skeleton className="h-[380px] rounded-none" />
+          <Skeleton className="h-[380px] rounded-none" />
         </div>
       </div>
     );
@@ -74,93 +90,95 @@ export default function AdminAnalytics() {
   if (!analytics) return null;
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
-        <p className="text-muted-foreground mt-1">Platform performance and user insights.</p>
+    <div className="space-y-8">
+      <div className="editorial-opens">
+        <h1 className="editorial-display text-3xl md:text-4xl text-ink">Overview</h1>
+        <p className="text-ink-2 mt-1">Platform performance and user insights.</p>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard 
-          label="Total Users" 
-          value={analytics.totals.users} 
-          icon={Users} 
+      {/* KPI Row */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 border-t border-b border-rule divide-y md:divide-y-0 md:divide-x divide-rule">
+        <StatCard
+          label="Total Users"
+          value={analytics.totals.users}
+          icon={Users}
           description="Registered travelers"
         />
-        <StatCard 
-          label="Destinations" 
-          value={analytics.totals.destinations} 
-          icon={MapPin} 
+        <StatCard
+          label="Destinations"
+          value={analytics.totals.destinations}
+          icon={MapPin}
           description="Available in database"
         />
-        <StatCard 
-          label="Surveys Done" 
-          value={analytics.totals.surveys} 
-          icon={ClipboardCheck} 
+        <StatCard
+          label="Surveys Done"
+          value={analytics.totals.surveys}
+          icon={ClipboardCheck}
           trend={`${analytics.surveyCompletionRate}% rate`}
         />
-        <StatCard 
-          label="Trending Now" 
-          value={analytics.totals.trending} 
-          icon={Zap} 
+        <StatCard
+          label="Trending Now"
+          value={analytics.totals.trending}
+          icon={Zap}
           description="Active highlights"
         />
       </div>
 
       {/* Main Charts Row */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Signups Chart */}
-        <Card className="border-none shadow-xl bg-card/60 backdrop-blur-md">
+        <Card className="border border-rule shadow-none rounded-none bg-paper-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChartIcon className="text-primary" size={20} /> User Signups
+            <CardTitle className="editorial-display text-xl flex items-center gap-2 text-ink">
+              <BarChartIcon className="text-signal" size={18} /> User Signups
             </CardTitle>
-            <CardDescription>Daily enrollment over the last 30 days</CardDescription>
+            <CardDescription className="text-ink-muted">
+              Daily enrollment over the last 30 days
+            </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent className="pt-2">
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics.signupsByDay}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" />
-                  <XAxis 
-                    dataKey="_id" 
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} 
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-rule)" />
+                  <XAxis
+                    dataKey="_id"
+                    tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(val) => val.split('-').slice(1).join('/')}
                   />
-                  <YAxis 
-                    allowDecimals={false} 
+                  <YAxis
+                    allowDecimals={false}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                   />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      borderColor: 'hsl(var(--border))',
-                      borderRadius: '12px',
-                      boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--color-paper)',
+                      borderColor: 'var(--color-rule-2)',
+                      borderRadius: '0px',
+                      color: 'var(--color-ink)',
                     }}
-                    cursor={{ fill: 'hsl(var(--primary)/0.05)' }}
+                    cursor={{ fill: 'var(--color-paper-3)' }}
                   />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} barSize={24} />
+                  <Bar dataKey="count" fill="var(--color-ink)" barSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        {/* Interests Chart */}
-        <Card className="border-none shadow-xl bg-card/60 backdrop-blur-md">
+        <Card className="border border-rule shadow-none rounded-none bg-paper-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <PieChartIcon className="text-primary" size={20} /> Budget Preferences
+            <CardTitle className="editorial-display text-xl flex items-center gap-2 text-ink">
+              <PieChartIcon className="text-signal" size={18} /> Budget Preferences
             </CardTitle>
-            <CardDescription>Travel style distribution from user surveys</CardDescription>
+            <CardDescription className="text-ink-muted">
+              Travel style distribution from user surveys
+            </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent className="pt-2">
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -170,7 +188,7 @@ export default function AdminAnalytics() {
                     cy="50%"
                     innerRadius={60}
                     outerRadius={100}
-                    paddingAngle={5}
+                    paddingAngle={4}
                     dataKey="count"
                     nameKey="_id"
                   >
@@ -178,11 +196,12 @@ export default function AdminAnalytics() {
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip 
-                     contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      borderColor: 'hsl(var(--border))',
-                      borderRadius: '12px'
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--color-paper)',
+                      borderColor: 'var(--color-rule-2)',
+                      borderRadius: '0px',
+                      color: 'var(--color-ink)',
                     }}
                   />
                   <Legend />
@@ -194,64 +213,72 @@ export default function AdminAnalytics() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-         {/* interests bar chart */}
-         <Card className="border-none shadow-xl bg-card/60 backdrop-blur-md">
+        <Card className="border border-rule shadow-none rounded-none bg-paper-2">
           <CardHeader>
-            <CardTitle>Top Interests</CardTitle>
-            <CardDescription>Common themes selected during onboarding</CardDescription>
+            <CardTitle className="editorial-display text-xl text-ink">Top Interests</CardTitle>
+            <CardDescription className="text-ink-muted">
+              Common themes selected during onboarding
+            </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent className="pt-2">
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics.surveyInterests} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--muted))" />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-rule)" />
                   <XAxis type="number" hide />
-                  <YAxis 
-                    dataKey="_id" 
-                    type="category" 
-                    width={100} 
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                  <YAxis
+                    dataKey="_id"
+                    type="category"
+                    width={100}
+                    tick={{ fontSize: 11, fill: 'var(--color-muted)' }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <Tooltip 
-                    cursor={{ fill: 'hsl(var(--primary)/0.05)' }}
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--color-paper)',
+                      borderColor: 'var(--color-rule-2)',
+                      borderRadius: '0px',
+                      color: 'var(--color-ink)',
+                    }}
+                    cursor={{ fill: 'var(--color-paper-3)' }}
                   />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="count" fill="var(--color-accent)" barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        {/* Top Destinations Table */}
-        <Card className="border-none shadow-xl bg-card/60 backdrop-blur-md overflow-hidden">
+        <Card className="border border-rule shadow-none rounded-none bg-paper-2 overflow-hidden">
           <CardHeader>
-            <CardTitle className="flex items-center justify-between">
+            <CardTitle className="editorial-display text-xl flex items-center justify-between text-ink">
               Popular Spots
-              <ArrowUpRight size={18} className="text-muted-foreground" />
+              <ArrowUpRight size={18} className="text-ink-muted" />
             </CardTitle>
-            <CardDescription>Most viewed destinations across the site</CardDescription>
+            <CardDescription className="text-ink-muted">
+              Most viewed destinations across the site
+            </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="px-6 pb-6">
-              <div className="space-y-4">
-                {analytics.topDestinations.map((dest, i) => (
-                  <div key={dest.name} className="flex items-center justify-between group">
-                    <div className="flex items-center gap-3">
-                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
-                         0{i+1}
-                       </span>
-                       <p className="font-medium group-hover:text-primary transition-colors">{dest.name}</p>
-                       {dest.trending && <Badge className="h-4 px-1.5 text-[8px] bg-amber-500/10 text-amber-600 border-none">Trending</Badge>}
-                    </div>
-                    <div className="flex items-center gap-2">
-                       <span className="text-sm font-semibold">{dest.viewCount}</span>
-                       <span className="text-[10px] text-muted-foreground uppercase">views</span>
-                    </div>
+            <div className="px-6 pb-6 divide-y divide-rule">
+              {analytics.topDestinations.map((dest, i) => (
+                <div key={dest.name} className="flex items-center justify-between py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="editorial-label num text-xs text-ink-muted w-6">
+                      0{i + 1}
+                    </span>
+                    <p className="font-medium text-ink">{dest.name}</p>
+                    {dest.trending && (
+                      <span className="editorial-tag text-xs px-2 py-0.5">Trending</span>
+                    )}
                   </div>
-                ))}
-              </div>
+                  <div className="flex items-center gap-1.5 editorial-label text-xs text-ink-muted">
+                    <span className="num text-sm font-medium text-ink">{dest.viewCount}</span>
+                    <span>views</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>

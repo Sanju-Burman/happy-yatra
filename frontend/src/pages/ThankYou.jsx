@@ -1,36 +1,25 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
 import ActionButton from '@/components/ActionButton.jsx';
 
 const ThankYou = () => {
-  const MotionDiv = motion.div;
   const navigate = useNavigate();
 
   return (
-    <div data-testid="thank-you-page" className="min-h-screen flex items-center justify-center px-6 py-20">
-      <MotionDiv
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl w-full text-center"
-      >
-        <div className="bg-card rounded-2xl shadow-lg p-12 md:p-16 border border-border">
-          <MotionDiv
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-            className="inline-block mb-6"
-          >
-            <CheckCircle className="w-24 h-24 text-green-500 mx-auto" strokeWidth={1.5} />
-          </MotionDiv>
+    <div
+      data-testid="thank-you-page"
+      className="min-h-[calc(100dvh-73px)] flex items-center justify-center px-4 py-16 bg-paper"
+    >
+      <div className="max-w-xl w-full">
+        <div className="bg-paper-2 border-t-4 border-ink border-x border-b border-x-rule border-b-rule p-10 md:p-14 text-center">
+          <CheckCircle className="w-10 h-10 text-signal mx-auto mb-6" strokeWidth={1.75} />
 
-          <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4 tracking-tight">
-            Thank You!
+          <h1 className="editorial-display text-4xl md:text-5xl text-ink mb-4 mx-auto">
+            Thank You
           </h1>
-          <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-            Your preferences have been saved. We're now preparing personalized destination recommendations just for you.
+          <p className="text-ink-2 text-lg mb-8 leading-relaxed mx-auto">
+            Your preferences are saved. We’re preparing personalised destination recommendations for you.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -38,7 +27,7 @@ const ThankYou = () => {
               onClick={() => navigate('/recommendations')}
               data-testid="thank-you-recommendations-button"
             >
-              <Sparkles className="w-5 h-5" /> View Recommendations
+              <Sparkles className="w-4 h-4" strokeWidth={1.75} /> View Recommendations
             </ActionButton>
             <ActionButton
               onClick={() => navigate('/')}
@@ -49,7 +38,7 @@ const ThankYou = () => {
             </ActionButton>
           </div>
         </div>
-      </MotionDiv>
+      </div>
     </div>
   );
 };
